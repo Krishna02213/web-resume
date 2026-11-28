@@ -1,0 +1,21 @@
+# Scale only the main website Deployment; PostgreSQL stays at one replica.
+# CPU utilization is relative to the container's CPU request (currently 50m).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: website-hpa
+  namespace: krishna
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: website
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

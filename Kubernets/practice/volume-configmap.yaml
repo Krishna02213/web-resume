@@ -1,0 +1,11 @@
+# Step 1: create configuration data. A later Pod will mount it as a file.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volume-practice-config
+  namespace: krishna
+  labels:
+    app: volume-practice
+data:
+  message.txt: |
+    Hello! This file comes from a Kubernetes ConfigMap.

@@ -1,0 +1,59 @@
+# Five-minute, read-only traffic exercise for the website HPA.
+# Start: kubectl --context kind-learning apply -f Kubernets/practice/website-load.yaml
+# Stop early: kubectl --context kind-learning -n krishna delete job website-load
+# To repeat: delete the completed Job before applying this file again.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: website-load
+  namespace: krishna
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 360
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: website-load
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: traffic
+          image: krishna-database-web:v1
+          imagePullPolicy: Never
+          command: [python, -u, -c]
+          args:
+            - |
+              import concurrent.futures
+              import time
+              import urllib.request
+
+              target = 'http://website/'
+              deadline = time.monotonic() + 300
+
+              def worker(number):
+                  successes = 0
+                  failures = 0
+                  while time.monotonic() < deadline:
+                      try:
+                          with urllib.request.urlopen(target, timeout=5) as response:
+                              response.read()
+                              successes += 1
+                      except Exception:
+                          failures += 1
+                          time.sleep(0.2)
+                      time.sleep(0.02)
+                  return successes, failures
+
+              print('Sending GET requests to the website with 8 workers for 5 minutes.', flush=True)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  results = list(pool.map(worker, range(8)))
+              print('Finished. Successful requests:', sum(s for s, f in results),
+                    'Failed requests:', sum(f for s, f in results), flush=True)
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

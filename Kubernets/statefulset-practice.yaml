@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-practice
+  namespace: krishna
+spec:
+  clusterIP: None
+  selector:
+    app: storage-practice
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: storage-practice
+  namespace: krishna
+spec:
+  serviceName: storage-practice
+  replicas: 2
+  selector:
+    matchLabels:
+      app: storage-practice
+  template:
+    metadata:
+      labels:
+        app: storage-practice
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: files
+              mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:
+    - metadata:
+        name: files
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 1Gi

@@ -1,0 +1,93 @@
+# Isolated copy of the website for probe exercises in the existing kind lab.
+# Uses the existing krishna namespace, local image, ConfigMap and Secret.
+# Readiness exercise:
+#   kubectl --context kind-learning -n krishna exec deploy/website-probe-practice -- touch /tmp/not-ready
+#   kubectl --context kind-learning -n krishna exec deploy/website-probe-practice -- rm -f /tmp/not-ready
+# Liveness exercise (after applying this file and waiting for the rollout):
+#   kubectl --context kind-learning -n krishna exec deploy/website-probe-practice -- touch /tmp/not-live
+# The flag simulates failure; it disappears when the container is restarted.
+# Startup exercise: delay the app for 30 seconds before starting Gunicorn.
+# Startup checks may fail during that delay; readiness/liveness wait for success.
+# Remove command and args below after the startup-delay exercise to restore
+# the image's normal CMD (no artificial delay).
+# This file does not modify the main website Deployment or Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website-probe-practice
+  namespace: krishna
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: website-probe-practice
+  template:
+    metadata:
+      labels:
+        app: website-probe-practice
+    spec:
+      containers:
+        - name: website
+          image: krishna-database-web:v1
+          imagePullPolicy: Never
+          command: [sh, -c]
+          args:
+            - |
+              echo "Startup practice: waiting 30 seconds before starting the website"
+              sleep 30
+              exec gunicorn --bind 0.0.0.0:8000 --workers 1 --access-logfile - --error-logfile - app:app
+          envFrom:
+            - configMapRef:
+                name: database-config
+            - secretRef:
+                name: database-secret
+          ports:
+            - containerPort: 8000
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - |
+                  import os
+                  import sys
+                  import urllib.request
+                  if os.path.exists('/tmp/not-ready'):
+                      sys.exit(1)
+                  urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()
+            periodSeconds: 3
+            timeoutSeconds: 3
+            failureThreshold: 1
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - test ! -f /tmp/not-live
+            periodSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: website-probe-practice
+  namespace: krishna
+spec:
+  type: ClusterIP
+  selector:
+    app: website-probe-practice
+  ports:
+    - port: 80
+      targetPort: 8000

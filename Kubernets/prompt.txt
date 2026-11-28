@@ -266,3 +266,106 @@ examples, SQL exercises, file-by-file guide and diagram link. Placeholders
 such as YOUR_POD_NAME must be replaced with real values. Shell commands,
 SQL, LogQL and PromQL run in different places; do not paste all of them into
 the same terminal. No passwords or access-token values belong in this file.
+
+
+LOCAL STATEFULSET, AWS CONSOLE, EKS AND EBS — NOVEMBER 28–29, 2026
+
+Continuation of the available conversation. Requests are lightly edited for
+readability. Routine confirmations, screenshots, repeated command output and
+empty Companion Page events are omitted, as in the earlier prompt record.
+The earlier pending-status notes above describe the earlier session only;
+the verified results below supersede them for this session.
+
+107. Understand my current project: local kind storage works, but real EBS/EFS,
+     CSI drivers, custom StorageClasses and StatefulSet practice are pending.
+     First determine the AWS Kubernetes setup, explain costs before creating
+     resources, teach briefly one step at a time, and let me execute commands.
+108. Let's do StatefulSet practice.
+109. Now let's practise EBS on AWS cloud.
+110. Log in to my AWS Console.
+111. Check: can you access my Console?
+112. Check which services are running right now and what their bill is.
+113. First tell me the prerequisites for EBS.
+114. I have the AWS account. Check the Kubernetes setup; I think the driver,
+     permissions, StorageClass/PVC and placement still need configuring.
+115. You can check yourself: you have access to the Console and I signed in.
+116. Use this AWS Console link; take access through CLI or any method you need.
+117. Now check whether CLI login completed.
+118. I need to practise and create EBS. Let's start step by step; tell me what
+     to do and I will implement it.
+119. Are we creating EKS and EBS only through the terminal, or are there other
+     ways to create them? Explain briefly.
+120. Let's first create EBS directly in the Console and attach it to EC2.
+     Would that approach also involve Kubernetes?
+121. What approach lets me practise Kubernetes together with EBS?
+122. My instructor first wants an EKS cluster on AWS using our VPC and subnets,
+     then the website application deployed into it. Let's do that first.
+     (The instructor's message said "VPN"; VPC was the likely interpretation.)
+123. eksctl is not installed, but I want to create EKS through AWS Console.
+124. Let's start the Console setup.
+125. Can I leave EKS Auto Mode on to save time? Is there another reason to
+     turn it off?
+126. AmazonEKSAutoNodeRole is the role I just created.
+127. Can we leave the public endpoint CIDR at 0.0.0.0/0 for now?
+128. I submitted the cluster creation request.
+129. Is the cluster created now? The Console shows Active.
+130. My instructor asked us to deploy EKS using our VPC/subnets and deploy the
+     website. Are we following that request?
+131. The image on my Mac is arm64, while the EKS workers are amd64.
+     (Reported command output; followed the guided amd64 build.)
+132. We created the PVC file. Are we deploying the website now, or also adding
+     EBS at the same time?
+133. You update the EKS website Deployment image settings yourself and tell me.
+134. The website opens through port-forward and a database message saved.
+     (Reported results while following the guided application test.)
+135. What should I do now after reconnecting to the replacement website pod?
+136. Add all the prompts we used to prompt.txt, briefly summarize what we
+     learned in README, and push all changes to GitHub.
+
+VERIFIED RESULTS AND IMPORTANT DISTINCTIONS
+
+- Local context is kind-learning, not kind-kind-learning. Created a headless
+  Service and two-replica Nginx StatefulSet named storage-practice with
+  volumeClaimTemplates. Both local 1Gi claims bound independently.
+- Wrote index.html in pod 0, replaced it, and read the same file. Pod 1 did
+  not contain that file, demonstrating its independent PVC. Scaled to one
+  replica; retained-PVC inspection/scale-up results were not supplied.
+- CLI initially lacked credentials. aws login completed as user1; Mumbai's
+  EKS list was initially empty. Console access was intermittent, so a full
+  live-resource/billing audit was NOT completed. Earlier Console Home totals
+  were observations at that time, not a final bill or per-service inventory.
+- Identified an existing stopped seed EC2 and running Auto Scaling website
+  EC2, then inspected autoscaling-vpc, its two public subnets, internet
+  gateway routes and enabled DNS settings. Those EC2s alone did not prove
+  a Kubernetes cluster existed.
+- Created EKS through Console with Auto Mode enabled, standard support,
+  cluster/node IAM roles, EKS API authentication, creator admin access,
+  existing VPC/subnets, public/private endpoint and AWS-managed egress.
+  Public CIDR was temporarily left at 0.0.0.0/0 by user choice.
+- Connected kubectl to krishna-eks-learning and observed Ready amd64
+  Bottlerocket workers. eksctl was not needed for this Console workflow.
+- Built linux/amd64 Flask from Kubernets/web, created an encrypted private
+  immutable-tag ECR repository, authenticated Docker and pushed eks-v1.
+  The docker/ Dockerfile builds the separate static Nginx site.
+- Created encrypted gp3 StorageClass ebs-gp3 with Auto Mode provisioner
+  ebs.csi.eks.amazonaws.com, WaitForFirstConsumer and Delete reclaim policy.
+  This is actual EBS integration managed by Auto Mode; we did not manually
+  install the separate standard EBS CSI driver.
+- Created krishna, configuration/Secret, two 1Gi PVCs and PostgreSQL Deployment
+  and Service. Initial Pending claims waited for consuming pods. Auto Mode
+  provisioned a worker; events showed volume attachment and database startup.
+- Updated only the EKS website manifest copy to the ECR image and
+  IfNotPresent pull policy. Both application pods became Ready and both
+  EBS-backed PVCs became Bound.
+- Opened the website through deployment port-forward on localhost:8080 and
+  saved/refreshed a PostgreSQL message. This was not a public endpoint.
+- Saved the website note through /storage, deleted its pod, waited for the
+  replacement and restarted port-forward. Reading /data/note.txt printed
+  "This note is stored on AWS EBS." from the replacement pod. A trailing
+  shell % indicated no final newline, not an extra character in the file.
+- EFS, manual standard EBS CSI installation, an AWS StatefulSet, public
+  website exposure and AWS database-pod replacement testing remain pending.
+  The app's local-kind wording is inherited text, not the EKS storage type.
+- EKS/EC2/Auto Mode/EBS/ECR resources can incur charges. No AWS cleanup was
+  performed. Deleting a pod does not delete its PVC; Delete reclaim policy
+  means deleting a Bound PVC can delete its EBS volume and data.

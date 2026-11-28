@@ -1,0 +1,29 @@
+# Step 2: mount the ConfigMap as files inside a simple practice container.
+# Reuses the local website image, but sleeps instead of starting the website.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: volume-practice
+  namespace: krishna
+  labels:
+    app: volume-practice
+spec:
+  containers:
+    - name: reader
+      image: krishna-database-web:v1
+      imagePullPolicy: Never
+      command: ["sleep", "86400"]
+      volumeMounts:
+        - name: config-files
+          mountPath: /config
+          readOnly: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 64Mi
+  volumes:
+    - name: config-files
+      configMap:
+        name: volume-practice-config

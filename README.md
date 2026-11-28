@@ -61,3 +61,18 @@ lab. Provider caches, state, saved plans, and private keys are excluded from Git
 The completed S3 exercise and cleanup backups are archived outside this workspace:
 
 `/Users/Ayush/.local/share/web-resume-backups/workspace-cleanup-20261118-142720/`
+
+## EKS website and EBS learning lab
+
+On November 28–29, 2026, we created `krishna-eks-learning` in Mumbai through
+AWS Console, using EKS Auto Mode and the existing Auto Scaling VPC and subnets.
+We built an amd64 Flask image, pushed it to ECR, and deployed Flask/PostgreSQL
+with two encrypted 1Gi EBS-backed PVCs. A database message saved successfully;
+a website note survived deletion and replacement of its pod.
+
+The website is accessed by temporary port-forward, not a public load balancer.
+Local StatefulSet practice also verified separate per-pod PVCs and persistence.
+EFS, AWS StatefulSet practice and public website exposure remain pending.
+See [Kubernetes notes](Kubernets/README.md#eks-and-ebs-practice) and
+[learning prompts](Kubernets/prompt.txt). AWS resources remain billable until
+cleaned up; this documentation update does not stop or delete them.

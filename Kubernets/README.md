@@ -11,6 +11,7 @@ queries, workload controllers, probes, and volume mounting.
 - [Readiness, liveness and startup probes](#readiness-liveness-and-startup-probes)
 - [Volume mounting](#volume-mounting)
 - [Persistent file practice and EBS/EFS](#persistent-file-practice-and-ebsefs)
+- [EKS and EBS practice](#eks-and-ebs-practice)
 - [Monitoring architecture and all 13 files](#monitoring-architecture)
 - [Local access and troubleshooting](#open-local-monitoring)
 - [Grafana Cloud queries](#queries-for-grafana-cloud)
@@ -22,7 +23,9 @@ Database passwords and cloud tokens are not included.
 
 ## Application architecture
 
-One kind node runs a small Flask website and a PostgreSQL database. This lab uses Docker Desktop on your Mac and does not use AWS.
+The original local lab runs Flask and PostgreSQL on one kind node in Docker Desktop.
+A separate AWS lab now runs the app on EKS Auto Mode with EBS-backed PVCs; see
+[EKS and EBS practice](#eks-and-ebs-practice). Always select the intended context.
 
 **Browser → website Service → Flask pod → postgres Service → PostgreSQL → persistent volume**
 
@@ -436,7 +439,7 @@ Creating a StorageClass alone does not create a disk. For EBS, the driver can
 create an EBS volume for a claim. For EFS dynamic provisioning, the filesystem
 and network access are prepared first; the driver creates access points in
 that existing filesystem for claims. These AWS drivers need AWS permissions.
-We discussed this flow but have not configured it on AWS.
+The EBS flow has now been verified on EKS Auto Mode; EFS remains pending.
 
 ### Deployment versus StatefulSet storage
 
@@ -455,7 +458,11 @@ database-1 → data-database-1 PVC → its own volume
 A replacement pod normally reuses its corresponding claim. This does not
 automatically replicate or synchronize database data. StatefulSets can also
 reference existing claims; separate per-pod claims come from the templates.
-We explained this concept; we have not implemented a StatefulSet exercise.
+The local `statefulset-practice.yaml` exercise now demonstrates this with two
+Nginx pods, independent claims, and file persistence after replacing pod 0.
+Scaling down to one replica was executed; retained-claim inspection and
+scale-up verification were not recorded. This exercise uses local `standard`
+storage, not EBS, and has not been applied to EKS.
 
 ### Assignment progress and what we can do without AWS
 
@@ -466,21 +473,102 @@ We explained this concept; we have not implemented a StatefulSet exercise.
 | Save a file and verify persistence after pod replacement | Completed manually. | Yes. |
 | Read one volume from two same-node pods | Verified during setup; available for manual practice. | Yes. |
 | Inspect StorageClass settings and create a custom local class | Still to practise. | Yes, with a compatible local provisioner. |
-| Use StatefulSet `volumeClaimTemplates` for per-pod storage | Explained; still to practise. | Yes. |
+| Use StatefulSet `volumeClaimTemplates` for per-pod storage | Verified locally: separate claims and persistence after pod replacement. AWS exercise pending. | Yes. |
 | Share files across nodes through NFS | Optional; not implemented. | Yes, with extra local setup; this is not EFS. |
-| Configure EBS and EFS StorageClasses and their CSI drivers | Explained; not implemented. | Actual EBS/EFS integration requires AWS resources and access. |
-| Use PVCs backed by actual EBS or EFS | Not implemented. | Requires AWS storage; storage and related resources incur charges. |
+| Configure EBS and EFS StorageClasses and their CSI drivers | EBS Auto Mode StorageClass completed; AWS manages EBS integration. Manual standard EBS CSI installation and EFS remain pending. | Actual EBS/EFS integration requires AWS resources and access. |
+| Use PVCs backed by actual EBS or EFS | Two EBS claims Bound in EKS; website file survived pod replacement. EFS pending. | Requires AWS storage; storage and related resources incur charges. |
 
-We have completed the local Deployment/PVC and persistence part of the
-assignment, not the full EBS/EFS and StatefulSet assignment. Our next local
-exercise is inspecting the existing StorageClass, creating a custom local
-class, and using it with a PVC and StatefulSet. These are planned exercises,
-not completed work.
+Completed: local Deployment/PVC persistence, local StatefulSet per-pod claims,
+and EKS Deployment/PVC persistence on real EBS. Still pending: custom local
+StorageClass practice, EFS, manual standard EBS CSI setup, and an AWS
+StatefulSet exercise. The full instructor storage assignment is not complete.
 
 References: [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage-classes/),
 [StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/),
 [AWS EBS CSI driver](https://docs.aws.amazon.com/eks/latest/userguide/ebs-csi.html),
 and [AWS EFS CSI driver](https://docs.aws.amazon.com/eks/latest/userguide/efs-csi.html).
+
+## EKS and EBS practice
+
+Recorded November 28–29, 2026 from the commands and results in our learning
+session; this is not a fresh live health check.
+
+- Created `krishna-eks-learning` in Mumbai (`ap-south-1`) through the AWS Console
+  with **EKS Auto Mode**, Kubernetes 1.37, and standard support.
+- Reused `autoscaling-vpc` (`10.30.0.0/16`) and its public subnets in
+  `ap-south-1a` and `ap-south-1b`. Both route through an internet gateway;
+  VPC DNS support and hostnames are enabled.
+- Created `AmazonEKSAutoClusterRole` and `AmazonEKSAutoNodeRole`. Cluster access
+  uses EKS API access entries with administrator access for the creator.
+- Chose public and private API endpoints. Public CIDR was left at `0.0.0.0/0`
+  temporarily; restrict it to the administrator's public IP when practical.
+  IAM authentication and Kubernetes authorization are still required.
+- Connected kubectl and observed Ready amd64 Bottlerocket workers. Auto Mode
+  later provisioned another worker when PostgreSQL needed scheduling.
+- Rebuilt the Mac's arm64 Flask image for `linux/amd64`, pushed tag `eks-v1`
+  to the private ECR repository `krishna-database-web`, and changed only the
+  EKS website copy to the ECR URI and `imagePullPolicy: IfNotPresent`.
+- Deployed Flask and PostgreSQL into `krishna` using the ConfigMap, local
+  ignored Secret file, and PostgreSQL's internal Service. Saved and refreshed
+  a database message successfully. Database-pod replacement on EKS was not tested.
+- Created `ebs-gp3` with provisioner `ebs.csi.eks.amazonaws.com`, encrypted gp3,
+  `WaitForFirstConsumer`, expansion enabled, and reclaim policy `Delete`.
+  Auto Mode supplies EBS integration; we did not manually install the standard
+  `ebs.csi.aws.com` driver.
+- Both `postgres-data` and `website-files` became Bound at 1Gi/RWO. The website
+  mounts `/data`; PostgreSQL mounts `/var/lib/postgresql/data` and uses a
+  `pgdata` subdirectory. These are new AWS volumes, not copies of kind data.
+- Saved “This note is stored on AWS EBS.” through `/storage`, deleted the
+  website pod, waited for its replacement, and read the same `/data/note.txt`.
+  This verified file persistence across pod replacement.
+
+### Files and command revision
+
+`eks/ebs-storageclass.yaml`, `eks/app-pvcs.yaml`, and
+`eks/website-deployment.yaml` hold the AWS-specific resources. Shared namespace,
+ConfigMap, PostgreSQL Deployment and Service remain in `manifests/`. The Secret
+is ignored; use `manifests/database-secret.yaml.example` for a fresh setup.
+The checked-in ECR URI belongs to this lab account; replace it for another account.
+Do not apply the whole local `manifests/` directory to EKS: it contains the local
+image with `Never` pull policy and PVCs without the EKS StorageClass.
+
+```bash
+# Build on the Mac, from the repository root.
+docker buildx build --platform linux/amd64 -t krishna-database-web:eks-v1 --load ./Kubernets/web
+
+# Add EKS to kubeconfig; this also switches the current context.
+aws eks update-kubeconfig --region ap-south-1 --name krishna-eks-learning --alias krishna-eks-learning
+
+# Read workload and storage status.
+kubectl --context krishna-eks-learning -n krishna get pods,pvc
+
+# Temporary local access to the EKS pod; keep this terminal running.
+kubectl --context krishna-eks-learning -n krishna port-forward deployment/website 8080:8000
+
+# In another terminal, verify the saved file after pod replacement.
+kubectl --context krishna-eks-learning -n krishna exec deployment/website -- cat /data/note.txt
+```
+
+Open `http://localhost:8080` and `/storage`. Port-forward disconnects when the
+selected pod is deleted; restart it for the replacement pod. This path goes
+directly to the pod, without a website Service or public load balancer.
+The app's “local kind” text and Service-path illustration are inherited labels;
+they do not describe this EKS port-forward or its actual storage.
+
+### Remaining work and costs
+
+Public website exposure, EFS, and a StatefulSet using AWS storage remain pending.
+The local HPA/load/probe manifests and Grafana dashboard files are separate
+practice artifacts, not part of the verified EKS deployment. Do not apply the
+local HPA to this single-claim EBS website as a multi-node sharing exercise.
+RWO is one-node access; EBS is Availability Zone scoped. A PVC is not a backup.
+
+The EKS cluster, EC2 workers, Auto Mode management, EBS and ECR can incur charges
+while retained; public IPv4 and any later load balancer also affect cost.
+No AWS cleanup was performed in this session. Deleting a Bound PVC with this
+StorageClass's `Delete` policy deletes its EBS volume and data; namespace deletion
+also removes namespaced PVCs. Plan cleanup explicitly rather than assuming
+closing port-forward or deleting a pod stops AWS charges.
 
 ## Monitoring architecture
 
