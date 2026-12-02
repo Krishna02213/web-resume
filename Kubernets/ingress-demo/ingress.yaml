@@ -1,0 +1,74 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: websites-ingress
+  namespace: websites
+  annotations:
+    alb.ingress.kubernetes.io/actions.root-home: >-
+      {"type":"redirect","redirectConfig":{"protocol":"HTTPS","port":"443","host":"#{host}","path":"/home/","query":"#{query}","statusCode":"HTTP_302"}}
+    alb.ingress.kubernetes.io/load-balancer-name: ingress-demo-alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-south-1:946935221576:certificate/e8efffe5-719b-427b-a7d3-1861b8b1451e
+    alb.ingress.kubernetes.io/healthcheck-path: /
+    alb.ingress.kubernetes.io/transforms.website1: >-
+      [{"type":"url-rewrite","urlRewriteConfig":{"rewrites":[{"regex":"^/path1/?(.*)$","replace":"/$1"}]}}]
+    alb.ingress.kubernetes.io/transforms.website2: >-
+      [{"type":"url-rewrite","urlRewriteConfig":{"rewrites":[{"regex":"^/path2/?(.*)$","replace":"/$1"}]}}]
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /path1
+            pathType: Prefix
+            backend:
+              service:
+                name: website1
+                port:
+                  number: 80
+          - path: /path2
+            pathType: Prefix
+            backend:
+              service:
+                name: website2
+                port:
+                  number: 80
+          - path: /home
+            pathType: Prefix
+            backend:
+              service:
+                name: website1
+                port:
+                  number: 80
+    - host: website1.krishnasenportfolio.win
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: website1
+                port:
+                  number: 80
+    - host: website2.krishnasenportfolio.win
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: website2
+                port:
+                  number: 80
+    - host: krishnasenportfolio.win
+      http:
+        paths:
+          - path: /
+            pathType: Exact
+            backend:
+              service:
+                name: root-home
+                port:
+                  name: use-annotation

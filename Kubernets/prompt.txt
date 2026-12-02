@@ -369,3 +369,304 @@ VERIFIED RESULTS AND IMPORTANT DISTINCTIONS
 - EKS/EC2/Auto Mode/EBS/ECR resources can incur charges. No AWS cleanup was
   performed. Deleting a pod does not delete its PVC; Delete reclaim policy
   means deleting a Bound PVC can delete its EBS volume and data.
+
+
+EKS INGRESS, ALB, ACM AND CLOUDFLARE — DECEMBER 1–2, 2026
+
+Available user-authored messages from this conversation, in chronological order.
+This continuation includes routine acknowledgements. Original wording is retained
+where available, with presentation-only HTML escapes and line wrapping normalized.
+Screenshot-only messages are described in square brackets. Long pasted terminal
+output, repeated annotations and the YAML paste are summarized as context rather
+than represented as a raw chat/attachment export. Empty Companion Page snapshots,
+environment metadata, assistant responses and tool output are not user prompts
+and are excluded. This is the complete available prompt sequence for this session,
+not a claim to export messages unavailable to this conversation.
+
+INGRESS 01
+what all is currently running in my AWS Management Console.
+
+INGRESS 02
+Just do it.
+
+INGRESS 03
+Stop them or terminate them.
+
+INGRESS 04
+My server is not running anymore. I deployed in this domain. Is it because of the load balancers and everything?
+[Attached screenshot: krishnasenportfolio.win showed Cloudflare Error 1016, Origin DNS error.]
+
+INGRESS 05
+Explain this very briefly.
+[Attached diagram: EKS, cart/order ClusterIP Services, pods, ALB/Ingress host/path routing, deployment.yaml, service.yaml and ingress.yaml.]
+
+INGRESS 06
+The domain which I have, I need to deploy another application on it. Is it possible?
+
+INGRESS 07
+I'll tell you that. First, check this.
+
+INGRESS 08
+My instructor asked me this next task. First, explain to me in simple ways, in bullet points, what we need to do.
+
+first point is we need to deploy the cluster with alb ingress controller
+next after the alb ingress controller is deployed, we need to deploy two services like website 1 and website 2. website 1 will be exposed internally on the cluster ip. same for website 2
+
+both of them need to be accessible from outside using host-based routing and path-based routing as well for example
+krishna.com/path1 will go to website 1 and krishna.com/path2 will go to service 2
+
+[11:52 AM]
+next also check how to add a certificate on the load balancer using acm on aws
+
+[11:53 AM]
+also check how istio traefkic and nginx ingress controller work and how it is different from alb ingress controller (edited)
+
+INGRESS 09
+Okay, let's start with this. I think first we need a website that has two or different pages, more than one page, right?
+
+INGRESS 10
+I'm not able to understand one thing: one website will be there, and then two different pages on that website, and I'll route them through their path, or do I need two separate websites?
+
+INGRESS 11
+okay great undersootd now les start we will follow a step by step appraoch first lets create the website with two pages lets start tell me and i will execute it
+
+INGRESS 12
+Let's go to the next step.
+
+INGRESS 13
+should i exit the terminal through cntrl C ?
+
+INGRESS 14
+okay lets continue and now you have to watch my terminal also so that o dont need to paste the output again and again so lets start and also trty to explain the things that we are doing so that i can understand better
+
+INGRESS 15
+done
+[After creating the two Dockerfiles.]
+
+INGRESS 16
+done
+[After building the two local Docker images.]
+
+INGRESS 17
+done
+[After starting both local website containers.]
+
+INGRESS 18
+[Pasted terminal output: docker run started website1 and website2; aws sts get-caller-identity --region ap-south-1 succeeded as IAM user user1 in account 946935221576.]
+
+INGRESS 19
+done
+[After creating the two ECR repositories.]
+
+INGRESS 20
+done
+[After authenticating Docker to ECR.]
+
+INGRESS 21
+done
+[After pushing the multi-platform website1:v1 and website2:v1 images.]
+
+INGRESS 22
+[Pasted terminal output: image layers/manifests pushed; brew tap aws/tap failed because /opt/homebrew/Cellar, locks and Library/Taps were not writable. Homebrew suggested changing ownership.]
+
+INGRESS 23
+done
+[After installing eksctl under the user's ~/.local/bin.]
+
+INGRESS 24
+Is using Helm compulsory, or is there any way I can use it without it also? Why are we using it? Tell me in short.
+
+INGRESS 25
+Give a short question which I can ask my instructor: What should I have to do among these? Which option should I pick?
+
+INGRESS 26
+Okay, let's do with Helm. Continue.
+
+INGRESS 27
+done
+[After creating cluster.yaml.]
+
+INGRESS 28
+starterd
+[Pasted cluster-create.log: default add-ons would be installed; eksctl built and deployed CloudFormation stack eksctl-ingress-demo-cluster.]
+
+INGRESS 29
+[Pasted log: vpc-cni recommended permissions warning because OIDC was not yet configured; vpc-cni, kube-proxy and coredns add-on creation succeeded.]
+
+INGRESS 30
+Why can't you watch the terminal continuously?
+
+INGRESS 31
+[Pasted log: metrics-server created; kubeconfig saved; EKS cluster ingress-demo in ap-south-1 reported ready; shell prompt returned.]
+
+INGRESS 32
+done
+[After creating IngressDemoLoadBalancerControllerPolicy.]
+
+INGRESS 33
+done
+[After creating the controller IAM service account and role.]
+
+INGRESS 34
+[Pasted Helm output: release aws-load-balancer-controller, namespace kube-system, STATUS deployed, Install complete, AWS Load Balancer controller installed.]
+
+INGRESS 35
+done
+[After deploying website1.yaml.]
+
+INGRESS 36
+done
+[After deploying website2.yaml.]
+
+INGRESS 37
+done
+[After applying the initial path-routing ingress.yaml.]
+
+INGRESS 38
+[Attached two screenshots: ALB /path1 displayed blue Website 1; /path2 displayed green Website 2.]
+
+INGRESS 39
+Before doing the domain, can we once test it without deploying in the domain, or should we do it? Is it fine?
+
+INGRESS 40
+Okay, let's quickly do it fast.
+
+INGRESS 41
+Does cause any problem later? End up knowing
+
+INGRESS 42
+I will do one thing: you only do the steps and tell me what the results are. Then we will continue.
+
+INGRESS 43
+okay next step
+
+INGRESS 44
+[Attached screenshot: Cloudflare root CNAME still pointed to autoscaling-website-alb-839658567.ap-south-1.elb.amazonaws.com and was Proxied.]
+
+INGRESS 45
+[Attached screenshot: main domain timed out in Chrome, ERR_TIMED_OUT.]
+
+INGRESS 46
+[Attached screenshot: Cloudflare Error 522, connection timed out; browser and Cloudflare working, origin host error.]
+
+INGRESS 47
+done
+[After AWS CLI reauthentication.]
+
+INGRESS 48
+[Attached screenshot: ACM validation CNAME entered with DNS only; Save button visible.]
+
+INGRESS 49
+[Attached screenshot: Cloudflare table showed the saved DNS-only ACM validation CNAME and the proxied website root CNAME.]
+
+INGRESS 50
+Give one link from where I can direct to both these pages.
+
+INGRESS 51
+what is the flow right now ?
+
+INGRESS 52
+give flow through a diagram
+
+INGRESS 53
+so is the task done ? that my instrucotor told me to do  ?
+
+INGRESS 54
+[Selected earlier answer: Host-based routing — configured and tested using request headers; subdomain DNS records still need adding.]
+what is this one ?
+
+INGRESS 55
+is that needed are you sure ? or we can acess them from the deployed link ?
+
+INGRESS 56
+but why is my website not opening through this ?
+[Attached screenshot: https://krishnasenportfolio.win/ returned HTTP ERROR 404.]
+
+INGRESS 57
+now what is left ?
+
+INGRESS 58
+lets do the first one stpe bty stpe
+
+INGRESS 59
+done
+[After adding the website1 Cloudflare DNS record.]
+
+INGRESS 60
+done
+[After adding the website2 Cloudflare DNS record.]
+
+INGRESS 61
+krishnasenportfolio.win
+
+but why when i opening this link and then clicking website1 and website2 then the adress is seperate
+
+INGRESS 62
+next also check how to add a certificate on the load balancer using acm on aws
+
+is this done ?
+
+INGRESS 63
+what all services are currently running in my cosole ?
+
+INGRESS 64
+why ebs?
+
+INGRESS 65
+[Selected earlier AWS inventory: EKS ingress-demo; two running t3.small workers and two stopped t3.micro instances; active ALB; 12 pods; worker ASG at 2 and old ASG at 0; three ECR repositories; issued ACM certificate; six EBS volumes plus snapshot; three ALB-managed Elastic IPs; four CloudFormation stacks; four old CloudWatch alarms.]
+among these are thier any which we can stop and that doesnt affect are work ?
+
+INGRESS 66
+are you sure that this will not affect are current work for sure ?  if no then proceed to terminate them
+
+INGRESS 67
+now give some bullet points which i can tell my instructor that ihave done all these with suitable links
+
+INGRESS 68
+now properly explain me how we did everything step by step explain me everything in basic also include the commands we used and also what they mean in short alsi what files we created when and where and also give a basic flow diagram which tells are flow
+
+INGRESS 69
+tell me the files which we only created for this in
+
+INGRESS 70
+i cant see in my folder
+
+INGRESS 71
+how many ingreess arethere
+
+INGRESS 72
+open the file
+
+INGRESS 73
+[Pasted the full current ingress.yaml: networking.k8s.io/v1 Ingress websites-ingress in websites; root-home redirect to HTTPS /home/; ingress-demo-alb internet-facing ip targets; HTTP 80 and HTTPS 443; ACM certificate; / health check; path1/path2 rewrite transforms; unhosted path1/path2/home rules; website1/website2 hostname rules; exact main-domain root action. The current YAML is checked in as ingress-demo/ingress.yaml.]
+explain ni breif
+
+INGRESS 74
+how to locate it through file?
+
+INGRESS 75
+login to my console
+
+INGRESS 76
+open all ingress related files
+
+INGRESS 77
+In a brief way, can you explain to me all the ingress work we did yesterday step by step, in a good, simple, and a little short way, so that I understand the main things and concepts?
+
+INGRESS 78
+Explain the ingress.yaml file to me.
+
+INGRESS 79
+For this, everything we learned, add in README.md, and all the prompts, you add them to prompt.txt. Upload all the changes to GitHub and push them, and then tell me.
+
+SESSION RESULTS
+
+- The checked-in source and step-by-step command explanations are in
+  ingress-demo/README.md. The working files originally lived at ~/ingress-demo.
+- One Ingress configures one ALB; two Deployments have internal ClusterIP Services.
+- Both path routes and both subdomains were verified over HTTPS, and the main
+  domain redirects to the ConfigMap-backed landing page.
+- ACM DNS validation completed and the certificate was attached to HTTPS 443.
+- Current lab resources were preserved when old lab resources were deleted.
+- A detailed Istio/Traefik/NGINX comparison remains a separate study item;
+  those alternative controllers were not installed in this session.

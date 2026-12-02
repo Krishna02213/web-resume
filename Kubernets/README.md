@@ -4,6 +4,16 @@ Simple revision notes for what we studied: a local website and database, the
 purpose of each manifest, monitoring with Prometheus/Grafana/Loki/Alloy, cloud
 queries, workload controllers, probes, and volume mounting.
 
+The December 1–2 two-website ALB/Ingress exercise is documented in
+[ingress-demo/README.md](ingress-demo/README.md), with its 11 main source files,
+step-by-step commands, IAM/OIDC setup, host/path routing, Cloudflare DNS, ACM
+HTTPS, troubleshooting, cleanup record and flow diagram. Its user prompts are
+appended to [prompt.txt](prompt.txt).
+
+The older `krishna-eks-learning` Auto Mode cluster and old Auto Scaling website
+were removed during that session. The older sections below are historical
+learning notes, not instructions to assume those resources still exist.
+
 - [Application files and concepts](#files-and-concepts)
 - [Deploy and open the application](#deploy)
 - [Manifest basics](#understanding-a-manifest)
@@ -24,7 +34,7 @@ Database passwords and cloud tokens are not included.
 ## Application architecture
 
 The original local lab runs Flask and PostgreSQL on one kind node in Docker Desktop.
-A separate AWS lab now runs the app on EKS Auto Mode with EBS-backed PVCs; see
+A separate earlier AWS lab ran the app on EKS Auto Mode with EBS-backed PVCs; see
 [EKS and EBS practice](#eks-and-ebs-practice). Always select the intended context.
 
 **Browser → website Service → Flask pod → postgres Service → PostgreSQL → persistent volume**
@@ -489,6 +499,10 @@ References: [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage
 and [AWS EFS CSI driver](https://docs.aws.amazon.com/eks/latest/userguide/efs-csi.html).
 
 ## EKS and EBS practice
+
+[Open the offline EKS learning guide](eks-learning-guide.html) for a clickable
+architecture diagram, command walkthrough, glossary and persistence replay.
+Download the HTML and open it in a browser; the GitHub file view shows source.
 
 Recorded November 28–29, 2026 from the commands and results in our learning
 session; this is not a fresh live health check.

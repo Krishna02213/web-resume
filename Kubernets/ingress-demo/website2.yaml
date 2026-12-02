@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website2
+  namespace: websites
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: website2
+  template:
+    metadata:
+      labels:
+        app: website2
+    spec:
+      containers:
+        - name: website2
+          image: 946935221576.dkr.ecr.ap-south-1.amazonaws.com/website2:v1
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: website2
+  namespace: websites
+spec:
+  type: ClusterIP
+  selector:
+    app: website2
+  ports:
+    - port: 80
+      targetPort: 80

@@ -5,14 +5,20 @@
 | `docker/` | Website source, Dockerfile, Nginx configuration, Compose, and Docker study notes. |
 | [`Kubernets/README.md`](Kubernets/README.md) | Kubernetes manifests, database practice, monitoring architecture, queries, probes, storage, and command explanations. |
 | [`Kubernets/prompt.txt`](Kubernets/prompt.txt) | Earlier and recent Kubernetes/monitoring learning prompts, plus reusable revision prompts. |
+| [`Kubernets/ingress-demo/README.md`](Kubernets/ingress-demo/README.md) | Two-website EKS lab: Docker/ECR, Helm controller, ClusterIP Services, ALB host/path routing, Cloudflare DNS, ACM HTTPS, commands and flow diagram. |
 | [`Kubernets/monitoring-diagram.html`](Kubernets/monitoring-diagram.html) | Downloadable, offline architecture explorer containing the 13 monitoring YAML files. |
 | `terraform/README.md` | Terraform study notes, including S3 and load balancing exercises. |
-| `terraform-autoscaling/` | Current lab: seed EC2, Docker deployment, AMI, launch template, ALB, Auto Scaling group, and request/CPU scaling policies. |
+| `terraform-autoscaling/` | Earlier lab source: seed EC2, Docker deployment, AMI, launch template, ALB and Auto Scaling policies. Its old instances, ALB, group, AMI/snapshot and retained disks were removed December 1–2, 2026. |
 | `terraform-loadbalancer/` | Earlier two-subnet lab code; all its AWS resources were destroyed. |
 | `terraform-website/` | Earlier single-server lab code; all its AWS resources were destroyed. Review the plan before reusing it. |
 | `.github/workflows/deploy.yml` | Builds the Docker image and tests Nginx and website files. Deployment to the terminated server was removed. |
 
 ## Auto Scaling lab
+
+This section documents an earlier exercise. The current two-website Ingress lab
+is in [Kubernets/ingress-demo](Kubernets/ingress-demo/README.md). The old Auto
+Scaling resources listed above were removed; the Terraform source remains for
+reference. Running it again would create a separate deployment.
 
 Flow: visitor → Application Load Balancer → target group → EC2 instances in the
 Auto Scaling group → Docker container running Nginx and the website.
